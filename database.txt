@@ -1,0 +1,140 @@
+1-
+CREATE TABLE products(
+productID int PRIMARY KEY AUTO_INCREMENT,
+    productName varchar(255) NOT null,
+    price varchar(255) NOT null,
+    stockQuantity int NOT null,
+    supplierID int
+
+    CONSTRAINT FK_P_S FOREIGN KEY (supplierID) REFERENCES suppliers(supplierID)
+)
+
+2-
+CREATE TABLE suppliers(
+supplierID int PRIMARY KEY AUTO_INCREMENT,
+    supplierName varchar(255) NOT null,
+    contactNumber varchar(255) NOT null,
+    
+)
+
+3-
+CREATE TABLE sales(
+saleID int PRIMARY KEY AUTO_INCREMENT,
+    productID int NOT null,
+    quantitySold int NOT null,
+    saleDate DATE NOT null,
+    CONSTRAINT FK_S_P FOREIGN KEY (productID) REFERENCES products(productID)
+)
+
+
+------------------------------------------------------
+2-
+app.post('/add-caregory' ,(req, res) => {
+  let { name,type, price } = req.body;
+  connection.query(
+    `INSERT INTO users (name , type , price)VALUES ('${name}' , '${type}' , '${price}')`,
+    (err, result) => {
+      if (err) {
+        console.log(err);
+        res.json({ message: "internal server error" });
+      } else {
+        if (result.affectedRows > 0) {
+          res.json({ message: "column added successfully" });
+        } else {
+          res.json({ message: "column added failed" });
+        }
+      }
+    }
+  );
+};)
+
+
+
+3-app.delete('/delete-category' , (req, res) => {
+  let { category } = req.params;
+  connection.query(
+    `DELETE FROM blogs WHERE category = '${category}'`,
+    (err, result) => {
+      if (err) {
+        console.log(err);
+        res.json({ message: "internal server errror" });
+      } else {
+        if (result.affectedRows > 0) {
+          res.json({ message: "category delete successfully" });
+        } else {
+          res.json({ message: "category deletion failed" });
+        }
+      }
+    }
+  );
+};)
+
+
+
+4-
+app.patch('/update-contactNumber', (req, res) => {
+let { supplierID } = req.body;
+    connection.query(
+   `ALERT TABLE suppliers
+    MODIFY COLUMN ContactNumber VARCHAR(15) WHERE supplierID = ${supplierID}`,
+    (err, result) => {
+      if (err) {
+        console.log(err);
+        res.json({ message: "internal server errror" });
+      } else {
+        if (result.affectedRows > 0) {
+          res.json({ message: "contactNumber updated successfully" });
+        } else {
+          res.json({ message: "contactNumber updated failed" });
+        }
+      }
+    }
+  )
+ 
+});
+
+
+5-
+app.patch('/update-productName',(req, res) => {
+let { productID } = req.body;
+    connection.query(
+   `ALTER TABLE products
+    MODIFY COLUMN productName VARCHAR(255) NOT NULL WHERE productID = ${productID}`,
+    (err, result) => {
+      if (err) {
+        console.log(err);
+        res.json({ message: "internal server errror" });
+      } else {
+        if (result.affectedRows > 0) {
+          res.json({ message: "productName delete successfully" });
+        } else {
+          res.json({ message: "productName deletion failed" });
+        }
+      }
+    }
+  )
+ 
+})
+
+
+
+14-
+CREATE USER 'store_manager'@'localhost' IDENTIFIED BY 'password123';
+GRANT SELECT, INSERT, UPDATE
+ON store.*
+TO 'store_manager'@'localhost';
+
+
+15-
+REVOKE UPDATE
+ON store.*
+FROM 'store_manager'@'localhost';
+
+
+16-
+GRANT DELETE
+ON store.Sales
+TO 'store_manager'@'localhost';
+
+
+
